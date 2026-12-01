@@ -301,6 +301,36 @@ export function apply(ctx, config = {}, internals = {}) {
     logger.warn('dsh-pocket: DSH Desktop advanced mode — phone access unsupported, injecting notice | 桌面端 advanced 模式：手机访问暂不支持，已注入提示');
   }
 
+  // dsh web 浏览器会话启动 token（issue #77）—— 取法随 DSH 版本变了：
+  //   - DSH < 0.2.2-rc.2：`connection.authenticatedUrl()` 直接给带 ?token= 的 URL；
+  //   - DSH >= 0.2.2-rc.2：Connection 移除了 authenticatedUrl（官方 upgrade-guide
+  //     v0.2.2-rc.2/connection-page-peer），token 改由 host-authentication-token 通过
+  //     `webserver/entry-url` 事件以「签名入口 URL」交付。
+  // 先监听事件把 entries 收下（只存引用：entries 由各监听器同步追加，等 emit 结束再读，
+  // 不受监听顺序影响），读不到再退回老 API；两条都拿不到就返回空，行为同 2.13.2 原样。
+  let launchEntries = null;
+  const onEntryUrl = (_baseUrl, entries) => {
+    if (Array.isArray(entries)) launchEntries = entries;
+  };
+  try {
+    if (typeof ctx.inject === 'function') {
+      ctx.inject(['webServer'], (webCtx) => {
+        webCtx.on('webserver/entry-url', onEntryUrl);
+      });
+    } else if (typeof ctx.on === 'function') {
+      ctx.on('webserver/entry-url', onEntryUrl);
+    }
+  } catch { /* 没有该事件 → 只走老 API */ }
+  const tokenFromEntries = () => {
+    for (const entry of launchEntries ?? []) {
+      try {
+        const token = new URL(entry?.url ?? '').searchParams.get('token');
+        if (token) return token;
+      } catch { /* 忽略畸形 URL */ }
+    }
+    return '';
+  };
+
   const service = internals.service ?? createPocketService({
     dshPort,
     // 端口（issue #70）：插件模式优先级 settings.proxyPort > cordis patch config.port > 3081。
@@ -342,6 +372,10 @@ export function apply(ctx, config = {}, internals = {}) {
     // 带一次 `?token=` 换 cookie，否则 /api 与 WebSocket 全 401。token 每次进程启动都变，
     // 所以每次请求实时从 connection 服务取；老版本没有这个方法 → 返回空，行为不变。
     launchToken: () => {
+      // 新路径（DSH >= 0.2.2-rc.2）：从 webserver/entry-url 的签名入口 URL 里取
+      const fromEntries = tokenFromEntries();
+      if (fromEntries) return fromEntries;
+      // 老路径（DSH < 0.2.2-rc.2）：connection.authenticatedUrl
       try {
         const fn = ctx.connection?.authenticatedUrl;
         if (typeof fn !== 'function') return '';
