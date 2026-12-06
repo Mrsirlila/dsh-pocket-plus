@@ -142,7 +142,7 @@ node "<DSH 安装目录>\lib\bin.js" plugin --profile web add "dsh-pocket@github
 
 ```powershell
 $d="$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-pocket"
-(Get-Item "$d\lib\service.mjs").Length      # 43542 = 补丁版；39574 = 官方原版
+(Get-Item "$d\lib\service.mjs").Length      # 45645 = 补丁版（2.13.3）；41677 = 官方原版
 Select-String -Path "$d\lib\service.mjs" -Pattern 'tailscaleIPv4','qrTextFor' -SimpleMatch
 ```
 
@@ -151,7 +151,7 @@ Select-String -Path "$d\lib\service.mjs" -Pattern 'tailscaleIPv4','qrTextFor' -S
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
 | [`DSH掌上版-1.41.apk`](DSH掌上版-1.41.apk) | 602554 B | 三链路自动择优、入口锁定、扫码分流、地址同步 |
-| [`dsh-pocket插件-已打补丁.zip`](dsh-pocket插件-已打补丁.zip) | 233521 B | 插件完整源码，可离线部署 |
+| [`dsh-pocket插件-已打补丁.zip`](dsh-pocket插件-已打补丁.zip) | 250712 B | 插件完整源码，可离线部署 |
 
 签名是自签名，首次安装需要允许「安装未知来源」。升级覆盖安装即可，不需要卸载（沿用同一个签名密钥）。
 
@@ -185,7 +185,7 @@ https://xxx.trycloudflare.com/?token=15469936
 (Get-Item "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-pocket\lib\service.mjs").Length
 ```
 
-`39574` 是官方原版，`43542` 才是补丁版。用 `robocopy` 重新部署或重启一次 `start-dsh-web.cmd`（自愈脚本会自动补回）。
+`41677` 是 2.13.3 官方原版，`45645` 才是补丁版。用 `robocopy` 重新部署或重启一次 `start-dsh-web.cmd`（自愈脚本会自动补回）。
 </details>
 
 <details>
@@ -207,13 +207,13 @@ Quick Tunnel 的域名是临时的，进程一重启就换一个。手机不用�
 <details>
 <summary><b>对话里的表格右边被切掉</b></summary>
 
-补丁⑤ 让表格容器可以横向滑动，并把单元格的最小宽度从 `100px` 解开。如果还是被裁，确认 `client.js` 是 167331 B 的补丁版。
+补丁⑤ 让表格容器可以横向滑动，并把单元格的最小宽度从 `100px` 解开。如果还是被裁，确认 `client.js` 是 174166 B 的补丁版。
 </details>
 
 <details>
 <summary><b>Tailscale 卡片不显示 / 显示但连不上</b></summary>
 
-设置页的卡片依赖 `pocket.status` 里的 `tailscaleUrl`。如果卡片不在，先确认插件是补丁版（`service.mjs` 43542），再确认电脑上 `tailscale status` 能看到本机的 `100.x` 地址。
+设置页的卡片依赖 `pocket.status` 里的 `tailscaleUrl`。如果卡片不在，先确认插件是补丁版（`service.mjs` 45645），再确认电脑上 `tailscale status` 能看到本机的 `100.x` 地址。
 </details>
 
 <details>
@@ -299,8 +299,6 @@ gradle -p D:\android-build\DshPocket assembleRelease --no-daemon
 GPL-2.0，与上游 dsh-pocket 一致。对上游代码的每一处修改都记录在 [`plugin/本地修改声明.md`](plugin/本地修改声明.md)。
 
 电脑端插件是 [shaobeichen/dsh-pocket](https://github.com/shaobeichen/dsh-pocket)（GPL-2.0）的修改副本，以 **GPL-2.0** 分发，与原作者无关；问题请提到本仓库，不要反馈给上游。界面与图标中的形象版权归其原作者所有。
-
-
 
 
 
