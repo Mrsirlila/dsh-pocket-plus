@@ -151,7 +151,7 @@ Select-String -Path "$d\lib\service.mjs" -Pattern 'tailscaleIPv4','qrTextFor' -S
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
 | [`DSH掌上版-1.41.apk`](DSH掌上版-1.41.apk) | 602554 B | 三链路自动择优、入口锁定、扫码分流、地址同步 |
-| [`dsh-pocket插件-已打补丁.zip`](dsh-pocket插件-已打补丁.zip) | 250712 B | 插件完整源码，可离线部署 |
+| [`dsh-pocket插件-已打补丁.zip`](dsh-pocket插件-已打补丁.zip) | 251101 B | 插件完整源码，可离线部署 |
 
 签名是自签名，首次安装需要允许「安装未知来源」。升级覆盖安装即可，不需要卸载（沿用同一个签名密钥）。
 
@@ -299,6 +299,5 @@ gradle -p D:\android-build\DshPocket assembleRelease --no-daemon
 GPL-2.0，与上游 dsh-pocket 一致。对上游代码的每一处修改都记录在 [`plugin/本地修改声明.md`](plugin/本地修改声明.md)。
 
 电脑端插件是 [shaobeichen/dsh-pocket](https://github.com/shaobeichen/dsh-pocket)（GPL-2.0）的修改副本，以 **GPL-2.0** 分发，与原作者无关；问题请提到本仓库，不要反馈给上游。界面与图标中的形象版权归其原作者所有。
-
 
 

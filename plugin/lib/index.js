@@ -520,6 +520,10 @@ export function apply(ctx, config = {}, internals = {}) {
   const disposeEntryRoute = ctx.webServer?.register?.({
     kind: 'exact',
     path: '/dsh-pocket/entry.json',
+    // DSH 0.2.3-alpha.4 起 Webserver 路由默认 auth='required'（0.2.2 上 loopback 请求能拿到
+    // 隐式 Peer）。这里显式声明 anonymous：3080 只监听 127.0.0.1，外网/局域网根本到不了；
+    // 3081 代理那层仍按「公网密码 / 局域网密码」先做鉴权，公网入口拿不到这里的 PIN。
+    auth: 'anonymous',
     handler: async (req, res) => {
       try {
         const info = await service.entryInfo();
