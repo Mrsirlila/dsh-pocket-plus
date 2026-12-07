@@ -12,7 +12,7 @@
 <p>
   <a href="https://github.com/Mrsirlila/dsh-pocket-plus"><img src="https://img.shields.io/github/stars/Mrsirlila/dsh-pocket-plus?style=flat-square&logo=github&label=stars" alt="GitHub stars" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
-  <img src="https://img.shields.io/badge/APK-1.41-4f8cff?style=flat-square" alt="APK 1.41" />
+  <img src="https://img.shields.io/badge/APK-1.44-4f8cff?style=flat-square" alt="APK 1.44" />
   <img src="https://img.shields.io/badge/plugin-dsh--pocket-8b5cf6?style=flat-square" alt="dsh-pocket plugin" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--2.0-blue?style=flat-square" alt="GPL-2.0" /></a>
 </p>
@@ -87,7 +87,7 @@
 
 > 早前的 **④ 401 自愈** 与 **⑦ 窄屏黑屏** 两处，上游 2.13.0 起已自己修好（`hasUsableAuthCookie` + `[data-mobile-nav="frame"]` 列宽修正），本发行版不再覆盖这两个文件。
 
-App 侧（`DSH掌上版-1.41.apk`）：
+App 侧（`DSH掌上版-1.44.apk`）：
 
 - 三入口优先级探测与自动降级、锁定入口
 - 扫码分流：`100.64/10` 自动识别成 Tailscale 入口
@@ -122,7 +122,7 @@ App 侧（`DSH掌上版-1.41.apk`）：
 
 2. **重启 DSH**，侧栏打开「DSH Pocket」设置页，能看到内网 / Tailscale / 公网三块卡片。
 
-3. **装 App**：下载 [`DSH掌上版-1.41.apk`](DSH掌上版-1.41.apk) 安装。
+3. **装 App**：下载 [`DSH掌上版-1.44.apk`](DSH掌上版-1.44.apk) 安装。
 
 4. **扫码**：手机扫任意一张二维码。带密码的那张会直接进入，不用再输 PIN。
 
@@ -150,7 +150,7 @@ Select-String -Path "$d\lib\service.mjs" -Pattern 'tailscaleIPv4','qrTextFor' -S
 
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
-| [`DSH掌上版-1.41.apk`](DSH掌上版-1.41.apk) | 602554 B | 三链路自动择优、入口锁定、扫码分流、地址同步 |
+| [`DSH掌上版-1.44.apk`](DSH掌上版-1.44.apk) | 602570 B | 三链路自动择优、入口锁定、扫码分流、地址同步、⚙ 按钮移至右上角 |
 | [`dsh-pocket插件-已打补丁.zip`](dsh-pocket插件-已打补丁.zip) | 251101 B | 插件完整源码，可离线部署 |
 
 签名是自签名，首次安装需要允许「安装未知来源」。升级覆盖安装即可，不需要卸载（沿用同一个签名密钥）。
@@ -258,7 +258,7 @@ dsh-pocket-plus/
 │  ├─ client/               # 桌面设置页与手机端样式、文案
 │  ├─ 本地修改声明.md        # GPL-2.0 §2(a) 要求的修改声明
 │  └─ 安装说明-必读.txt
-├─ DSH掌上版-1.41.apk       # 安卓 App
+├─ DSH掌上版-1.44.apk       # 安卓 App
 ├─ dsh-pocket插件-已打补丁.zip
 ├─ SHA256校验.txt
 ├─ 使用说明.txt
