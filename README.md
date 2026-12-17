@@ -75,7 +75,7 @@
 
 ## 和上游的差异
 
-插件侧曾经有七处补丁。其中两处已在 2026-11 随上游 2.13.x 合并，本发行版只保留剩下五处（全部只改行为、不改接口）：
+插件侧曾经有七处补丁。其中两处已在 2026-11 随上游 2.13.x 合并，本发行版现保留六处（全部只改行为、不改接口）：
 
 | # | 位置 | 改动 | 解决的问题 |
 | --- | --- | --- | --- |
@@ -84,6 +84,7 @@
 | ③ | `lib/tunnel.mjs` | `spawn` 加 `windowsHide: true` | Windows 上弹黑框、关窗即断隧道 |
 | ⑤ | `client/mobile/mobile.css.ts` | 表格容器可横向滚动、单元格解除最小宽度 | 宽表格右侧被裁 |
 | ⑥ | `lib/service.mjs` 等 | 新增 Tailscale 卡片、`tailscaleUrl`、`tailscaleQr` | 第三条链路的入口 |
+| ⑦ | `lib/service.mjs`、`lib/tunnel.mjs` | Quick Tunnel 撞 Cloudflare 429/1015 限流时指数退避重试（最多 8 次）；解析 cloudflared 输出时优先返回 429 行 | 自动恢复/开公网不再一撞限流就永久失败 |
 
 > 早前的 **④ 401 自愈** 与 **⑦ 窄屏黑屏** 两处，上游 2.13.0 起已自己修好（`hasUsableAuthCookie` + `[data-mobile-nav="frame"]` 列宽修正），本发行版不再覆盖这两个文件。
 
@@ -142,7 +143,7 @@ node "<DSH 安装目录>\lib\bin.js" plugin --profile web add "dsh-pocket@github
 
 ```powershell
 $d="$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-pocket"
-(Get-Item "$d\lib\service.mjs").Length      # 45645 = 补丁版（2.13.3）；41677 = 官方原版
+(Get-Item "$d\lib\service.mjs").Length      # 47614 = 补丁版（2.13.4）；41694 = 官方原版
 Select-String -Path "$d\lib\service.mjs" -Pattern 'tailscaleIPv4','qrTextFor' -SimpleMatch
 ```
 
@@ -151,7 +152,7 @@ Select-String -Path "$d\lib\service.mjs" -Pattern 'tailscaleIPv4','qrTextFor' -S
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
 | [`DSH掌上版-1.44.apk`](DSH掌上版-1.44.apk) | 602570 B | 三链路自动择优、入口锁定、扫码分流、地址同步、⚙ 按钮移至右上角 |
-| [`dsh-pocket插件-已打补丁.zip`](dsh-pocket插件-已打补丁.zip) | 251101 B | 插件完整源码，可离线部署 |
+| [`dsh-pocket插件-已打补丁.zip`](dsh-pocket插件-已打补丁.zip) | 254489 B | 插件完整源码（2.13.4 + 六处补丁），可离线部署 |
 
 签名是自签名，首次安装需要允许「安装未知来源」。升级覆盖安装即可，不需要卸载（沿用同一个签名密钥）。
 
@@ -185,7 +186,7 @@ https://xxx.trycloudflare.com/?token=15469936
 (Get-Item "$env:USERPROFILE\.dsh\profiles\web\node_modules\dsh-pocket\lib\service.mjs").Length
 ```
 
-`41677` 是 2.13.3 官方原版，`45645` 才是补丁版。用 `robocopy` 重新部署或重启一次 `start-dsh-web.cmd`（自愈脚本会自动补回）。
+`41694` 是 2.13.4 官方原版，`47614` 才是补丁版。用 `robocopy` 重新部署或重启一次 `start-dsh-web.cmd`（自愈脚本会自动补回）。
 </details>
 
 <details>
@@ -213,7 +214,7 @@ Quick Tunnel 的域名是临时的，进程一重启就换一个。手机不用�
 <details>
 <summary><b>Tailscale 卡片不显示 / 显示但连不上</b></summary>
 
-设置页的卡片依赖 `pocket.status` 里的 `tailscaleUrl`。如果卡片不在，先确认插件是补丁版（`service.mjs` 45645），再确认电脑上 `tailscale status` 能看到本机的 `100.x` 地址。
+设置页的卡片依赖 `pocket.status` 里的 `tailscaleUrl`。如果卡片不在，先确认插件是补丁版（`service.mjs` 47614），再确认电脑上 `tailscale status` 能看到本机的 `100.x` 地址。
 </details>
 
 <details>
@@ -233,7 +234,7 @@ pnpm 从 store 重新链接时会恢复官方文件。用 `start-dsh-web.cmd` �
 上游发版时，不要直接覆盖。按仓库里的 [`开工必读.md`](开工必读.md) 走：
 
 1. 拉上游新版本到临时目录
-2. 逐文件比对，把五处补丁重新打上
+2. 逐文件比对，把六处补丁重新打上
 3. 更新 `plugin/`、重打 zip、更新 `SHA256校验.txt`
 4. 部署用 `robocopy /E /PURGE`（单文件覆盖会写穿 pnpm 硬链接）
 5. 推仓库 → `pnpm update dsh-pocket`
@@ -253,7 +254,7 @@ pnpm 从 store 重新链接时会恢复官方文件。用 `start-dsh-web.cmd` �
 
 ```text
 dsh-pocket-plus/
-├─ plugin/                  # 插件源码（五处补丁已打）
+├─ plugin/                  # 插件源码（六处补丁已打）
 │  ├─ lib/                  # service.mjs / index.js / proxy.mjs / tunnel.mjs
 │  ├─ client/               # 桌面设置页与手机端样式、文案
 │  ├─ 本地修改声明.md        # GPL-2.0 §2(a) 要求的修改声明
@@ -291,7 +292,7 @@ gradle -p D:\android-build\DshPocket assembleRelease --no-daemon
 ## 反馈与贡献
 
 - 上游插件本身的问题，请提到 [shaobeichen/dsh-pocket](https://github.com/shaobeichen/dsh-pocket/issues)。
-- 五处补丁、App 三链路相关的问题，提到 [本仓库 Issues](https://github.com/Mrsirlila/dsh-pocket-plus/issues)。
+- 六处补丁、App 三链路相关的问题，提到 [本仓库 Issues](https://github.com/Mrsirlila/dsh-pocket-plus/issues)。
 - PR 请保持「只做必要改动」：一处补丁一个提交，并在描述里写清验证方式（扫码 / 401 探测 / 表格截图均可）。
 
 ## License
@@ -299,5 +300,3 @@ gradle -p D:\android-build\DshPocket assembleRelease --no-daemon
 GPL-2.0，与上游 dsh-pocket 一致。对上游代码的每一处修改都记录在 [`plugin/本地修改声明.md`](plugin/本地修改声明.md)。
 
 电脑端插件是 [shaobeichen/dsh-pocket](https://github.com/shaobeichen/dsh-pocket)（GPL-2.0）的修改副本，以 **GPL-2.0** 分发，与原作者无关；问题请提到本仓库，不要反馈给上游。界面与图标中的形象版权归其原作者所有。
-
-

@@ -14,7 +14,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { createPocketProxy } from './proxy.mjs';
 import { startQuickTunnel, startNamedTunnel, probeTunnelReady } from './tunnel.mjs';
-import { isValidIpv4 } from './ip.mjs';
+import { isValidIpv4, upstreamHost } from './ip.mjs';
 import { lanBlacklist } from './settings.mjs';
 
 const require = createRequire(import.meta.url);
@@ -418,6 +418,38 @@ export function createPocketService({
       };
     });
   }
+  /**
+   * [本地补丁 ⑦] 快速隧道 429 退避重试。
+   *
+   * 2026-12 起 Cloudflare 对 trycloudflare.com 的匿名 quick tunnel 按出口 IP 做频率限流：
+   * `quick tunnel provisioning failed with status 429`（error code 1015 / Tunnelstore request failed）。
+   * 实测单次成功率约 40%（同一命令连跑 5 次中 2 次成功），并非永久封禁；而插件原先只尝试一次。
+   *
+   * 这里只对 429/1015 做指数退避重试（8 次，全败概率约 1.7%）；下载失败、参数错误、超时等
+   * 其它错误立即抛出，避免把真实故障伪装成「限流」。用户停止/卸载时 cancellableSleep 会被打断。
+   */
+  async function startQuickTunnelWithRetry(opts, signal) {
+    const maxAttempts = 8;
+    const backoffMs = [1500, 3000, 5000, 8000, 12000, 16000, 20000];
+    let lastErr = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      if (signal?.aborted) throw new Error('已取消 | cancelled');
+      try {
+        return await startTunnel(opts);
+      } catch (err) {
+        lastErr = err;
+        const msg = String(err?.message ?? err);
+        const rateLimited = /status\s*429|error code:?\s*1015|\b1015\b/i.test(msg);
+        if (!rateLimited || attempt >= maxAttempts) break;
+        const wait = backoffMs[Math.min(attempt - 1, backoffMs.length - 1)];
+        logWarn(`dsh-pocket: quick tunnel 429 rate-limited, retry ${attempt}/${maxAttempts} in ${wait / 1000}s | 快速隧道被 Cloudflare 限流（429/1015），${wait / 1000} 秒后重试（第 ${attempt}/${maxAttempts} 次）`);
+        tunnelState.detail = `Cloudflare 限流重试 ${attempt}/${maxAttempts} | rate-limited, retrying`;
+        await cancellableSleep(wait);
+      }
+    }
+    throw lastErr ?? new Error('quick tunnel failed');
+  }
+
   function interruptRestartSleep() {
     const cancel = cancelRestartSleep;
     cancelRestartSleep = null;
@@ -513,7 +545,7 @@ export function createPocketService({
           const created = await createProxy({
             port: p,
             host: '0.0.0.0',
-            upstream: { host: '127.0.0.1', port: dshPort },
+            upstream: { host: upstreamHost(), port: dshPort },
             ...(injectHtml ? { injectHtml } : {}),
             ...(auth ? { auth } : {}),
             // 每次请求实时读开关：设置页切换后立即生效，无需重启代理
@@ -599,7 +631,8 @@ export function createPocketService({
             }
             result = await startNamed({ token: cfg.token, home, signal: controller.signal, onPhase });
           } else {
-            result = await startTunnel({ port: proxy.port, home, signal: controller.signal, onPhase });
+            // [本地补丁 ⑦] 429/1015 频率限流退避重试（见 startQuickTunnelWithRetry）
+            result = await startQuickTunnelWithRetry({ port: proxy.port, home, signal: controller.signal, onPhase }, controller.signal);
           }
           // 启动期间用户停止/取消：进程已经起来也必须杀掉，不能在停止后"复活"成 ready
           if (controller.signal.aborted) {

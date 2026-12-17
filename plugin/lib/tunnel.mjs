@@ -118,6 +118,12 @@ export function firstMeaningfulErrorLine(buf) {
   // 命中哪行就返回哪行：cloudflared 先打版本横幅时，参数错误未必是首行
   const usageIdx = lines.findIndex((l) => /^(?:Incorrect Usage|flag provided but not defined|unknown flag|unknown command)/i.test(l.trim()));
   if (usageIdx >= 0) return lines[usageIdx].trim().slice(0, 500);
+  // [本地补丁 ⑦] quick tunnel 频率限流（429 / error code 1015）必须优先返回：
+  // 这条错误前有 600+ 字符的 "Thank you for trying Cloudflare Tunnel" 横幅，
+  // 而下面 slice(-4).slice(0,500) 会被横幅吃满，把 429 截掉，导致上层无法识别限流、
+  // 无法退避重试（表现为「一撞 429 就永久失败」）。
+  const rateIdx = lines.findIndex((l) => /status\s*429|error code:?\s*1015/i.test(l));
+  if (rateIdx >= 0) return lines[rateIdx].trim().slice(0, 500);
   return lines.slice(-4).join('\n').trim().slice(0, 500);
 }
 
